@@ -486,7 +486,13 @@ function imageProcessed(result, data) {
 }
 
 function initializeServer() {
-	csInterface.requestOpenExtension("com.bodymovin.bodymovin_server", "");
+	if (typeof window !== 'undefined' && window.__bodymovinServerState) {
+		return Promise.resolve(window.__bodymovinServerState);
+	}
+	return Promise.resolve({
+		started: false,
+		error: 'server-bootstrap-unavailable',
+	});
 }
 
 function navigateToLayer(compositionId, layerIndex) {

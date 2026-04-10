@@ -40,6 +40,10 @@ function compressImage(path, compression_rate) {
 		})
 		.catch((err) => {
 			console.log('ERROR', err)
+			resolve({
+				path,
+				extension: 'png',
+			})
 		})
 	})
 }
