@@ -4588,7 +4588,13 @@
 	}
 	
 	function initializeServer() {
-		_CSInterfaceHelper2.default.requestOpenExtension("com.bodymovin.bodymovin_server", "");
+		if (typeof window !== 'undefined' && window.__bodymovinServerState) {
+			return Promise.resolve(window.__bodymovinServerState);
+		}
+		return Promise.resolve({
+			started: false,
+			error: 'server-bootstrap-unavailable'
+		});
 	}
 	
 	function navigateToLayer(compositionId, layerIndex) {
@@ -128416,6 +128422,10 @@
 				};
 			}()).catch(function (err) {
 				console.log('ERROR', err);
+				resolve({
+					path: path,
+					extension: 'png'
+				});
 			});
 		});
 	}
@@ -131685,26 +131695,43 @@
 	
 	function _asyncToGenerator(fn) { return function () { var gen = fn.apply(this, arguments); return new Promise(function (resolve, reject) { function step(key, arg) { try { var info = gen[key](arg); var value = info.value; } catch (error) { reject(error); return; } if (info.done) { resolve(value); } else { return Promise.resolve(value).then(function (value) { step("next", value); }, function (err) { step("throw", err); }); } } return step("next"); }); }; }
 	
+	var getServerState = function getServerState() {
+		if (typeof window === 'undefined') {
+			return null;
+		}
+		return window.__bodymovinServerState || null;
+	};
+	
 	var ping = function () {
 		var _ref = _asyncToGenerator( /*#__PURE__*/_regenerator2.default.mark(function _callee() {
-			var response, textResponse;
+			var serverState, response, textResponse;
 			return _regenerator2.default.wrap(function _callee$(_context) {
 				while (1) {
 					switch (_context.prev = _context.next) {
 						case 0:
-							_context.next = 2;
+							serverState = getServerState();
+	
+							if (!(serverState && serverState.started === false)) {
+								_context.next = 3;
+								break;
+							}
+	
+							return _context.abrupt('return', serverState.error || 'server-unavailable');
+	
+						case 3:
+							_context.next = 5;
 							return (0, _FileLoader.fetchWithId)('http://localhost:' + (0, _networkData.getPort)() + '/ping/');
 	
-						case 2:
+						case 5:
 							response = _context.sent;
-							_context.next = 5;
+							_context.next = 8;
 							return response.text();
 	
-						case 5:
+						case 8:
 							textResponse = _context.sent;
 							return _context.abrupt('return', textResponse);
 	
-						case 7:
+						case 10:
 						case 'end':
 							return _context.stop();
 					}
@@ -471447,4 +471474,4 @@
 
 /***/ }
 /******/ ])));
-//# sourceMappingURL=main.d2936b3f.js.map
+//# sourceMappingURL=main.e799ab16.js.map
